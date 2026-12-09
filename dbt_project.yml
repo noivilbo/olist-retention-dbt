@@ -1,0 +1,27 @@
+name: olist_retention
+version: "1.0.0"
+config-version: 2
+profile: olist_retention
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+# Parâmetros da análise (equivalentes às decisões 7-9 e 11 do projeto original).
+# Podem ser sobrescritos na linha de comando: dbt build --vars '{repurchase_window_days: 90}'
+vars:
+  window_start: "2017-01-01"      # 2016 fica de fora (poucos pedidos)
+  window_end: "2018-08-31"        # último dia com volume normal de pedidos
+  repurchase_window_days: 180     # janela de observação da recompra
+  low_score_threshold: 2          # notas <= 2 contam como "nota baixa"
+
+models:
+  olist_retention:
+    staging:
+      +materialized: table        # parseia os CSVs uma única vez
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
