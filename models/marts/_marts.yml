@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      Pedidos válidos (entregues, na janela) com nota, atraso, itens e pagamentos.
+      Joins 1:1 — o teste unique em order_id equivale ao validate="1:1" do pandas.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        data_tests: [not_null]
+      - name: is_late
+        data_tests: [not_null]
+
+  - name: fct_customer_retention
+    description: Uma linha por cliente, com primeiro pedido, atraso e recompra.
+    columns:
+      - name: customer_unique_id
+        data_tests: [unique, not_null]
+      - name: first_order_date
+        data_tests: [not_null]
+      - name: first_order_late
+        data_tests: [not_null]
+      - name: repurchased_within_window
+        data_tests: [not_null]
+      - name: is_in_retention_base
+        data_tests: [not_null]
+
+  - name: mart_review_by_delay
+    description: "H1 — distribuição de notas por pontualidade da entrega."
+    columns:
+      - name: delivery_status
+        data_tests:
+          - unique
+          - accepted_values:
+              arguments:
+                values: [atrasado, no_prazo]
+
+  - name: mart_repurchase_by_delay
+    description: "H2 — taxa de recompra por pontualidade do primeiro pedido."
+    columns:
+      - name: first_order_status
+        data_tests:
+          - unique
+          - accepted_values:
+              arguments:
+                values: [atrasado, no_prazo]
+
+  - name: mart_delay_effect_summary
+    description: Diferença (pontos percentuais) com IC 95% Agresti-Caffo para H1 e H2.
+
+  - name: mart_cohort_repurchase
+    description: Recompra acumulada em 30/60/.../180 dias por coorte mensal.
+    columns:
+      - name: cohort_month
+        data_tests: [unique, not_null]
