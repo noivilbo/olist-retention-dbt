@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: int_order_reviews_latest
+    description: Última avaliação de cada pedido (uma linha por order_id).
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_order_items_agg
+    description: Itens agregados por pedido.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_order_payments_agg
+    description: Pagamentos agregados por pedido.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_valid_orders
+    description: >
+      Pedidos entregues, com data de entrega, dentro da janela de análise,
+      com customer_unique_id e flag de atraso.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        data_tests: [not_null]
+      - name: is_late
+        data_tests: [not_null]
