@@ -1,0 +1,30 @@
+version: 2
+
+# Os CSVs do Kaggle são lidos direto pelo DuckDB (sem etapa de carga).
+# Pasta dos arquivos: variável de ambiente OLIST_RAW_DIR (padrão: data/raw),
+# relativa ao diretório de onde o dbt é executado.
+sources:
+  - name: olist
+    description: >
+      Brazilian E-Commerce Public Dataset by Olist (Kaggle, CC BY-NC-SA 4.0).
+      Só as 5 tabelas necessárias à pergunta são declaradas; geolocation,
+      sellers, products e a tradução de categorias ficam de fora (decisão 3).
+    meta:
+      external_location: "read_csv('{{ env_var('OLIST_RAW_DIR', 'data/raw') }}/{identifier}.csv', header=true, all_varchar=true)"
+    tables:
+      - name: orders
+        identifier: olist_orders_dataset
+        columns:
+          - name: order_id
+            data_tests: [unique, not_null]
+      - name: customers
+        identifier: olist_customers_dataset
+        columns:
+          - name: customer_id
+            data_tests: [unique, not_null]
+      - name: order_items
+        identifier: olist_order_items_dataset
+      - name: order_payments
+        identifier: olist_order_payments_dataset
+      - name: order_reviews
+        identifier: olist_order_reviews_dataset
