@@ -49,16 +49,6 @@ Abra o `01_analise.ipynb` e clique em "Run All". Ele responde às perguntas em p
 > Quer testar sem baixar o dataset? Rode `python scripts/generate_sample_data.py data/sample` e depois
 > `OLIST_RAW_DIR=data/sample dbt build --profiles-dir .`. Os dados são inventados, só servem para ver o projeto funcionando.
 
-## O que tem em cada pasta
-
-| Pasta 
-| --- | 
-| `data/raw/` |
-| `models/` |
-| `tests/` | 
-| `notebooks/` |
-| `images/` | 
-| `docs/` | 
 
 
 ## Dados e licença
