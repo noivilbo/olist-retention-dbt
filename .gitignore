@@ -1,6 +1,7 @@
 target/
 dbt_packages/
 logs/
+.user.yml
 *.duckdb
 *.duckdb.wal
 .venv/
@@ -8,3 +9,5 @@ __pycache__/
 data/raw/*
 !data/raw/.gitkeep
 data/sample/
+exports/*
+!exports/.gitkeep
