@@ -1,0 +1,30 @@
+# Teste automático: roda o projeto inteiro com dados sintéticos a cada envio ao GitHub.
+# Não usa o dataset real do Kaggle (os números não importam, só que tudo funcione e passe nos testes).
+name: dbt build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Gerar dados de teste
+        run: python scripts/generate_sample_data.py data/sample 6000
+
+      - name: Rodar modelos e testes
+        env:
+          OLIST_RAW_DIR: data/sample
+        run: dbt build --profiles-dir .
