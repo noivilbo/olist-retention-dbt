@@ -15,7 +15,19 @@ models:
                 to: ref('stg_orders')
                 field: order_id
       - name: customer_unique_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_unique_id
+      - name: purchase_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
       - name: is_late
         data_tests: [not_null]
       - name: review_score
@@ -39,6 +51,18 @@ models:
         data_tests: [not_null]
       - name: is_in_retention_base
         data_tests: [not_null]
+
+  - name: dim_customers
+    description: Uma linha por pessoa (customer_unique_id), com cidade e estado do pedido mais recente.
+    columns:
+      - name: customer_unique_id
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    description: Calendário diário da janela de análise.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
 
   - name: mart_review_by_delay
     description: "H1 — distribuição de notas por pontualidade da entrega."
