@@ -7,11 +7,11 @@ unit_tests:
     given:
       - input: ref('int_valid_orders')
         rows:
-          - {customer_unique_id: a, purchase_date: "2017-05-01", is_late: false}
-          - {customer_unique_id: a, purchase_date: "2017-05-01", is_late: true}
+          - {customer_unique_id: a, purchase_date: "2017-05-01", is_late: false, delay_days: -2}
+          - {customer_unique_id: a, purchase_date: "2017-05-01", is_late: true, delay_days: 3}
     expect:
       rows:
-        - {customer_unique_id: a, orders_on_first_day: 2, first_order_late: true, second_purchase_date: null, repurchased_within_window: false}
+        - {customer_unique_id: a, orders_on_first_day: 2, first_order_late: true, first_order_delay_days: 3, second_purchase_date: null, repurchased_within_window: false}
 
   - name: repurchase_on_day_180_counts
     description: "Decisão 11: recompra no 180º dia ainda conta."

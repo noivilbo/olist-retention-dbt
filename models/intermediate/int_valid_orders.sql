@@ -23,5 +23,6 @@ with orders as (
 
 select
     *,
-    delivery_date > estimated_delivery_date as is_late
+    delivery_date > estimated_delivery_date                          as is_late,
+    date_diff('day', estimated_delivery_date, delivery_date)         as delay_days  -- positivo = dias de atraso
 from orders

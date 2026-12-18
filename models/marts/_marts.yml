@@ -84,6 +84,8 @@ models:
       - name: first_order_late
         description: Verdadeiro se qualquer pedido do primeiro dia chegou atrasado (decisão 12).
         data_tests: [not_null]
+      - name: first_order_delay_days
+        description: Maior atraso, em dias, entre os pedidos do primeiro dia. Zero ou negativo = no prazo.
       - name: second_purchase_date
         description: Data da primeira compra em dia posterior ao primeiro. Nula se não houve recompra.
       - name: days_to_repurchase
@@ -152,6 +154,35 @@ models:
         description: Clientes que recompraram dentro da janela.
       - name: repurchase_rate_pct
         description: Percentual que recomprou dentro da janela.
+
+  - name: mart_repurchase_by_delay_band
+    description: >
+      H2 por faixa de atraso do primeiro pedido, com IC 95% de Wilson para a taxa de recompra.
+      Se a recompra cai conforme o atraso cresce, há gradiente (evidência mais forte que atrasado vs pontual).
+    columns:
+      - name: delay_band
+        description: Faixa de atraso do primeiro pedido.
+        data_tests:
+          - unique
+          - accepted_values:
+              arguments:
+                values: ['No prazo', '1 a 3 dias', '4 a 7 dias', '8 dias ou mais']
+      - name: band_order
+        description: Ordem de exibição das faixas (0 a 3).
+      - name: n_customers
+        description: Clientes da faixa na base de retenção.
+      - name: n_repurchasers
+        description: Clientes da faixa que recompraram dentro da janela.
+      - name: repurchase_rate_pct
+        description: Percentual que recomprou.
+      - name: ci95_low_pct
+        description: Limite inferior do IC 95% de Wilson, em %.
+      - name: ci95_high_pct
+        description: Limite superior do IC 95% de Wilson, em %.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "ci95_low_pct <= repurchase_rate_pct and repurchase_rate_pct <= ci95_high_pct"
 
   - name: mart_delay_effect_summary
     description: Diferença (pontos percentuais) entre atrasados e no prazo, com IC 95% Agresti-Caffo, para H1 e H2.
