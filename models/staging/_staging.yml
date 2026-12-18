@@ -7,7 +7,12 @@ models:
       - name: order_id
         data_tests: [unique, not_null]
       - name: customer_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
       - name: order_status
         data_tests:
           - accepted_values:
@@ -24,21 +29,44 @@ models:
 
   - name: stg_order_items
     description: Itens de pedido. Granularidade order_id + order_item_id.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [order_id, order_item_id]
     columns:
       - name: order_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
 
   - name: stg_order_payments
     description: Pagamentos. Granularidade order_id + payment_sequential.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [order_id, payment_sequential]
     columns:
       - name: order_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
 
   - name: stg_order_reviews
     description: Avaliações brutas. Um pedido pode ter mais de uma (decisão 6).
     columns:
       - name: order_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
       - name: review_score
         data_tests:
           - accepted_values:

@@ -9,7 +9,7 @@ SAMPLE  := data/sample
 
 help:
 	@echo Comandos disponiveis:
-	@echo   make setup         instala as dependencias
+	@echo   make setup         instala as dependencias (Python e pacotes do dbt)
 	@echo   make build         roda o pipeline com os dados reais do Kaggle
 	@echo   make sample        gera dados sinteticos em $(SAMPLE)
 	@echo   make build-sample  roda o pipeline com os dados sinteticos
@@ -20,6 +20,7 @@ help:
 
 setup:
 	$(PYTHON) -m pip install -r requirements-notebook.txt
+	$(DBT) deps $(PROFILE)
 
 build:
 	$(DBT) build $(PROFILE)

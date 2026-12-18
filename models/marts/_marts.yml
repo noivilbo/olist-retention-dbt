@@ -7,11 +7,24 @@ models:
       Joins 1:1 — o teste unique em order_id equivale ao validate="1:1" do pandas.
     columns:
       - name: order_id
-        data_tests: [unique, not_null]
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
       - name: customer_unique_id
         data_tests: [not_null]
       - name: is_late
         data_tests: [not_null]
+      - name: review_score
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
+                inclusive: true
 
   - name: fct_customer_retention
     description: Uma linha por cliente, com primeiro pedido, atraso e recompra.

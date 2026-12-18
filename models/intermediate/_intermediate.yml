@@ -23,6 +23,10 @@ models:
     description: >
       Pedidos entregues, com data de entrega, dentro da janela de análise,
       com customer_unique_id e flag de atraso.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "delivery_date >= purchase_date"
     columns:
       - name: order_id
         data_tests: [unique, not_null]
