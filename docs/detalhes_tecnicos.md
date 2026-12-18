@@ -18,14 +18,14 @@ Duas hipóteses, as mesmas do projeto original:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+make setup          # sem make: pip install -r requirements-notebook.txt
 ```
 
 1. Baixe o [dataset no Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) e coloque os CSVs em `data/raw/`.
 2. Rode o pipeline completo (modelos + testes):
 
 ```bash
-dbt build --profiles-dir .
+make build          # sem make: dbt build --profiles-dir .
 ```
 
 3. Consulte os resultados no arquivo `olist.duckdb` (veja "Setup do DuckDB" abaixo):
@@ -40,7 +40,7 @@ Para ver a documentação e o grafo de linhagem: `dbt docs generate --profiles-d
 
 O DuckDB é um banco **embutido**: não há servidor, instalação de banco nem usuário/senha. O "banco" é um único arquivo.
 
-- **Instalação:** já vem com `pip install -r requirements.txt` (o pacote `dbt-duckdb` traz o `duckdb` Python).
+- **Instalação:** já vem com `make setup` (ou `pip install -r requirements-notebook.txt`); o pacote `dbt-duckdb` traz o `duckdb` Python.
 - **Onde fica o banco:** `profiles.yml` aponta para `olist.duckdb` na raiz (mude com `DUCKDB_PATH`). O dbt cria o arquivo na primeira execução.
 - **De onde vêm os dados:** os CSVs não são "carregados". Os modelos `staging` os leem com `read_csv` (via `external_location` em `models/sources.yml`) e gravam tabelas tipadas dentro do `olist.duckdb`.
 - **CLI (opcional):** o comando `duckdb` é um programa separado (`brew install duckdb`, `winget install DuckDB.cli` ou [duckdb.org/install](https://duckdb.org/install)). Depois: `duckdb olist.duckdb` abre um shell SQL.
@@ -57,9 +57,9 @@ O DuckDB é um banco **embutido**: não há servidor, instalação de banco nem 
 - Os testes estatísticos (Mann-Whitney, teste z, efeito mínimo detectável, Bonferroni) ficam no apêndice do notebook
 
 ```bash
-pip install -r requirements-notebook.txt
-dbt build --profiles-dir .          # gera olist.duckdb
-cd notebooks && jupyter notebook    # abra e execute 01_analise.ipynb
+make setup                          # instala as dependências
+make build                          # gera olist.duckdb (sem make: dbt build --profiles-dir .)
+make notebook                       # abre o Jupyter; execute 01_analise.ipynb
 ```
 
 O notebook não recalcula regras de negócio: elas ficam nos modelos dbt (uma única fonte de verdade).
@@ -67,9 +67,22 @@ O notebook não recalcula regras de negócio: elas ficam nos modelos dbt (uma ú
 ### Sem o dataset real (teste do pipeline)
 
 ```bash
-python scripts/generate_sample_data.py data/sample 6000
-OLIST_RAW_DIR=data/sample dbt build --profiles-dir .
+make build-sample
 ```
+
+O `make build-sample` gera os dados e roda o pipeline em um banco separado (`olist_sample.duckdb`), então não toca no seu `olist.duckdb` nem na pasta `exports/`.
+
+Sem `make`, no PowerShell:
+
+```powershell
+python scripts/generate_sample_data.py data/sample 6000
+$env:OLIST_RAW_DIR = "data/sample"
+$env:DUCKDB_PATH = "olist_sample.duckdb"
+dbt build --profiles-dir . --vars "{export_csv: false}"
+Remove-Item Env:OLIST_RAW_DIR, Env:DUCKDB_PATH
+```
+
+No bash: `OLIST_RAW_DIR=data/sample DUCKDB_PATH=olist_sample.duckdb dbt build --profiles-dir . --vars "{export_csv: false}"`.
 
 Os dados sintéticos têm o mesmo esquema do Olist e incluem casos de borda (avaliações duplicadas,
 pedidos cancelados, recompra no mesmo dia, comentários com quebra de linha), mas **os números não têm valor analítico**.
@@ -83,10 +96,19 @@ pedidos cancelados, recompra no mesmo dia, comentários com quebra de linha), ma
 
 ## Arquitetura
 
-```
-CSVs (Kaggle) ──► staging ──► intermediate ──► marts
- lidos direto     tipagem     regras de        tabelas finais
- pelo DuckDB      (table)     negócio (view)   (table)
+```mermaid
+flowchart LR
+    A["CSVs do Kaggle<br/>lidos direto pelo DuckDB"] --> B["staging<br/>tipagem (table)"]
+    B --> C["intermediate<br/>regras de negócio (view)"]
+    C --> D["marts<br/>tabelas finais (table)"]
+    D --> E["Notebook Jupyter"]
+    D --> F["exports/*.csv"]
+    F --> G["Tableau Public"]
+    subgraph dbt + DuckDB
+        B
+        C
+        D
+    end
 ```
 
 | Camada | Modelo | O que faz |
@@ -121,7 +143,7 @@ CSVs (Kaggle) ──► staging ──► intermediate ──► marts
 Os parâmetros podem ser alterados sem mexer no SQL, por exemplo uma janela de 90 dias:
 
 ```bash
-dbt build --profiles-dir . --vars '{repurchase_window_days: 90}'
+dbt build --profiles-dir . --vars "{repurchase_window_days: 90}"
 ```
 
 ## Testes

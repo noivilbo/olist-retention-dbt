@@ -11,50 +11,84 @@ Este projeto refaz, com **dbt + DuckDB**, a análise do repositório
 Resultado desta análise:
 
 - **A nota despenca.** Entre os pedidos atrasados, 62% recebem nota 1 ou 2. Entre os pontuais, só 9%.
-- **A recompra cai pouco.** Os clientes com pedido atrasado voltam um pouco menos (1,6% contra 2,0%), mas são poucos casos, então não dá para ter certeza.
+- **A recompra cai pouco.** Os clientes com pedido atrasado voltam um pouco menos (1,6% contra 2,0%). A diferença é pequena (−0,4 p.p.) e o intervalo de confiança mal exclui o zero, então o efeito, se existe, é fraco.
 - **Quase ninguém volta, atrasado ou não.** Menos de 3% dos clientes compram de novo em 6 meses.
 
 Conclusão: melhorar a entrega vale pela satisfação do cliente, mas não resolve sozinho a baixa recompra.
 
+| Pergunta | Atrasados | No prazo | Diferença | IC 95% da diferença |
+| --- | --- | --- | --- | --- |
+| Nota 1 ou 2 (H1) | 62,4% | 9,3% | +53,2 p.p. | [52,0; 54,4] |
+| Recompra em 180 dias (H2) | 1,6% | 2,0% | −0,4 p.p. | [−0,8; −0,01] |
+
+IC 95%: intervalo de Agresti-Caffo, calculado em SQL (`mart_delay_effect_summary`). Se o intervalo inclui zero, a diferença pode ser acaso.
+
 ![Notas por pontualidade da entrega e recompra em 180 dias](images/h1_h2.png)
+
+## Como o projeto está montado
+
+```mermaid
+flowchart LR
+    A["CSVs do Kaggle<br/>data/raw"] --> B["staging<br/>tipagem"]
+    B --> C["intermediate<br/>regras de negócio"]
+    C --> D["marts<br/>fatos, dimensões e métricas"]
+    D --> E["Notebook Jupyter<br/>estatística e figuras"]
+    D --> F["exports/*.csv"]
+    F --> G["Tableau Public<br/>dashboard"]
+    subgraph dbt + DuckDB
+        B
+        C
+        D
+    end
+```
+
+## Por que este repositório existe
+
+O [olist-customer-retention-analysis](https://github.com/noivilbo/olist-customer-retention-analysis) responde a pergunta em pandas.
+Este repositório torna a análise reproduzível (regras em SQL versionado, testes automáticos, parâmetros que se mudam por linha de comando)
+e acrescenta o que o original não tem: análise por faixa de atraso, controles estatísticos, curvas de tempo até a recompra e um dashboard.
 
 ## Como rodar
 
-Você precisa de Python instalado e dos arquivos do
+Você precisa de Python instalado, do `make` e dos arquivos do
 [dataset no Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
 
-**1. Instale as ferramentas**
+**1. Instale** (cria o ambiente e instala dbt, DuckDB e as demais dependências)
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # no Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements-notebook.txt
+make setup
 ```
 
-**2. Coloque os arquivos `.csv` do Kaggle na pasta `data/raw/` e rode:**
+**2. Teste sem baixar nada** (dados inventados, só para ver o projeto funcionando)
 
 ```bash
-dbt build --profiles-dir .
+make build-sample
+```
+
+**3. Rode com os dados reais:** coloque os arquivos `.csv` do Kaggle na pasta `data/raw/` e rode
+
+```bash
+make build
 ```
 
 Isso prepara os dados e confere se está tudo certo. O resultado fica no arquivo `olist.duckdb`.
 
-**3. Veja os resultados**
+**4. Veja os resultados**
 
 ```bash
-cd notebooks
-jupyter notebook
+make notebook
 ```
 
 Abra o `01_analise.ipynb` e clique em "Run All". Ele responde às perguntas em português e gera os gráficos na pasta `images/`.
 
-> Quer testar sem baixar o dataset? Rode `python scripts/generate_sample_data.py data/sample` e depois
-> `OLIST_RAW_DIR=data/sample dbt build --profiles-dir .`. Os dados são inventados, só servem para ver o projeto funcionando.
+> Sem `make`? Os comandos de cada passo estão em [`docs/detalhes_tecnicos.md`](docs/detalhes_tecnicos.md).
 
 ## Exportação para o Tableau
 
 Os marts também são exportados em CSV para a pasta `exports/` a cada `dbt build`, para alimentar um dashboard
-no Tableau (em desenvolvimento). Para desligar: `dbt build --profiles-dir . --vars '{export_csv: false}'`.
+no Tableau (em desenvolvimento). Para desligar: `dbt build --profiles-dir . --vars "{export_csv: false}"` (aspas duplas funcionam no PowerShell, no cmd e no bash).
 
 ## Documentação
 
