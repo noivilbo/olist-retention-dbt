@@ -4,9 +4,11 @@ models:
   - name: fct_orders
     description: >
       Pedidos válidos (entregues, na janela) com nota, atraso, itens e pagamentos.
-      Joins 1:1 — o teste unique em order_id equivale ao validate="1:1" do pandas.
+      Grão: uma linha por pedido. Joins 1:1; o teste unique em order_id equivale
+      ao validate="1:1" do pandas.
     columns:
       - name: order_id
+        description: Identificador do pedido (chave primária).
         data_tests:
           - unique
           - not_null
@@ -15,6 +17,7 @@ models:
                 to: ref('stg_orders')
                 field: order_id
       - name: customer_unique_id
+        description: Pessoa que fez o pedido (decisão 1). Não confundir com customer_id, que muda a cada pedido.
         data_tests:
           - not_null
           - relationships:
@@ -22,73 +25,151 @@ models:
                 to: ref('dim_customers')
                 field: customer_unique_id
       - name: purchase_date
+        description: Data da compra.
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_day
+      - name: delivery_date
+        description: Data em que o cliente recebeu o pedido.
+      - name: estimated_delivery_date
+        description: Data de entrega prometida ao cliente.
       - name: is_late
+        description: Verdadeiro se delivery_date > estimated_delivery_date (compara datas, não horas; decisão 13).
         data_tests: [not_null]
       - name: review_score
+        description: Nota da avaliação mais recente, de 1 a 5. Nula se o pedido não foi avaliado.
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 1
                 max_value: 5
                 inclusive: true
+      - name: is_low_score
+        description: Verdadeiro se a nota é menor ou igual a var low_score_threshold (padrão 2).
+      - name: n_items
+        description: Quantidade de itens do pedido.
+      - name: items_value
+        description: Soma do preço dos itens, em R$, sem frete.
+      - name: freight_value
+        description: Soma do frete dos itens, em R$.
+      - name: payment_value
+        description: Soma dos pagamentos do pedido, em R$.
+      - name: customer_state
+        description: Estado do cliente (sigla), do pedido mais recente da pessoa.
+      - name: product_category
+        description: Categoria (em inglês) do item de maior preço do pedido.
+      - name: seller_state
+        description: Estado do vendedor do item de maior preço do pedido.
+      - name: is_same_state
+        description: Verdadeiro se cliente e vendedor estão no mesmo estado.
 
   - name: fct_customer_retention
-    description: Uma linha por cliente, com primeiro pedido, atraso e recompra.
+    description: >
+      Uma linha por cliente (customer_unique_id), com primeiro pedido, atraso e recompra.
+      Só entra em H2 quem tem is_in_retention_base = true.
     columns:
       - name: customer_unique_id
+        description: Pessoa (chave primária).
         data_tests: [unique, not_null]
       - name: first_order_date
+        description: Data do primeiro pedido válido.
         data_tests: [not_null]
+      - name: cohort_month
+        description: Mês do primeiro pedido, no formato AAAA-MM.
+      - name: orders_on_first_day
+        description: Quantos pedidos a pessoa fez no primeiro dia (pedido dividido conta como uma compra; decisão 10).
       - name: first_order_late
+        description: Verdadeiro se qualquer pedido do primeiro dia chegou atrasado (decisão 12).
         data_tests: [not_null]
+      - name: second_purchase_date
+        description: Data da primeira compra em dia posterior ao primeiro. Nula se não houve recompra.
+      - name: days_to_repurchase
+        description: Dias entre o primeiro pedido e a recompra. Nulo se não houve recompra.
       - name: repurchased_within_window
+        description: Verdadeiro se a recompra ocorreu em até var repurchase_window_days (padrão 180) dias.
         data_tests: [not_null]
       - name: is_in_retention_base
+        description: Verdadeiro se o primeiro pedido teve a janela completa de observação (decisão 9).
         data_tests: [not_null]
 
   - name: dim_customers
     description: Uma linha por pessoa (customer_unique_id), com cidade e estado do pedido mais recente.
     columns:
       - name: customer_unique_id
+        description: Pessoa (chave primária).
         data_tests: [unique, not_null]
+      - name: customer_city
+        description: Cidade do pedido mais recente.
+      - name: customer_state
+        description: Estado (sigla) do pedido mais recente.
 
   - name: dim_date
-    description: Calendário diário da janela de análise.
+    description: Calendário diário da janela de análise (window_start a window_end).
     columns:
       - name: date_day
+        description: Dia (chave primária).
         data_tests: [unique, not_null]
+      - name: year_month
+        description: Mês no formato AAAA-MM.
+      - name: iso_day_of_week
+        description: Dia da semana, 1 = segunda e 7 = domingo.
+      - name: is_weekend
+        description: Verdadeiro em sábado e domingo.
 
   - name: mart_review_by_delay
-    description: "H1 — distribuição de notas por pontualidade da entrega."
+    description: "H1: distribuição de notas por pontualidade da entrega."
     columns:
       - name: delivery_status
+        description: atrasado ou no_prazo.
         data_tests:
           - unique
           - accepted_values:
               arguments:
                 values: [atrasado, no_prazo]
+      - name: n_orders
+        description: Pedidos avaliados no grupo.
+      - name: avg_score
+        description: Nota média.
+      - name: pct_low_score
+        description: Percentual de pedidos com nota baixa (1 ou 2).
 
   - name: mart_repurchase_by_delay
-    description: "H2 — taxa de recompra por pontualidade do primeiro pedido."
+    description: "H2: taxa de recompra por pontualidade do primeiro pedido."
     columns:
       - name: first_order_status
+        description: atrasado ou no_prazo.
         data_tests:
           - unique
           - accepted_values:
               arguments:
                 values: [atrasado, no_prazo]
+      - name: n_customers
+        description: Clientes na base de retenção.
+      - name: n_repurchasers
+        description: Clientes que recompraram dentro da janela.
+      - name: repurchase_rate_pct
+        description: Percentual que recomprou dentro da janela.
 
   - name: mart_delay_effect_summary
-    description: Diferença (pontos percentuais) com IC 95% Agresti-Caffo para H1 e H2.
+    description: Diferença (pontos percentuais) entre atrasados e no prazo, com IC 95% Agresti-Caffo, para H1 e H2.
+    columns:
+      - name: metric
+        description: H1_nota_baixa ou H2_recompra_<dias>d.
+      - name: diff_pp
+        description: Taxa dos atrasados menos taxa dos pontuais, em pontos percentuais.
+      - name: ci95_low_pp
+        description: Limite inferior do IC 95% da diferença.
+      - name: ci95_high_pp
+        description: Limite superior do IC 95% da diferença.
 
   - name: mart_cohort_repurchase
     description: Recompra acumulada em 30/60/.../180 dias por coorte mensal.
     columns:
       - name: cohort_month
+        description: Mês do primeiro pedido (AAAA-MM).
         data_tests: [unique, not_null]
+      - name: n_customers
+        description: Clientes da coorte na base de retenção.
