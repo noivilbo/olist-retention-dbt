@@ -1,15 +1,19 @@
-# Teste automático: roda o projeto inteiro com dados sintéticos a cada envio ao GitHub.
-# Não usa o dataset real do Kaggle (os números não importam, só que tudo funcione e passe nos testes).
-name: dbt build
+name: dbt
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  dbt:
     runs-on: ubuntu-latest
+    env:
+      OLIST_RAW_DIR: data/sample   
     steps:
       - uses: actions/checkout@v4
 
@@ -17,14 +21,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: requirements.txt
 
-      - name: Instalar dependências
-        run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt
+      - run: dbt deps --profiles-dir .
+      - run: python scripts/generate_sample_data.py data/sample 6000
 
-      - name: Gerar dados de teste
-        run: python scripts/generate_sample_data.py data/sample 6000
-
-      - name: Rodar modelos e testes
-        env:
-          OLIST_RAW_DIR: data/sample
-        run: dbt build --profiles-dir .
+      - name: dbt build (modelos, testes e testes unitários)
+        run: |
+          dbt build --profiles-dir . --vars "{export_csv: false}"
