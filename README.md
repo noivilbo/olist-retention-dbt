@@ -11,7 +11,7 @@ Este projeto refaz, com **dbt + DuckDB**, a análise do repositório
 Resultado desta análise:
 
 - **A nota despenca.** Entre os pedidos atrasados, 62% recebem nota 1 ou 2. Entre os pontuais, só 9%.
-- **A recompra cai pouco.** Os clientes com pedido atrasado voltam um pouco menos (1,6% contra 2,0%). A diferença é pequena (−0,4 p.p.) e o intervalo de confiança mal exclui o zero, então o efeito, se existe, é fraco.
+- **A recompra cai pouco, mas de forma consistente.** Os clientes com pedido atrasado voltam menos (1,6% contra 2,0% em 180 dias, −0,4 p.p.). A diferença aparece também com janelas de 90 e 120 dias e o intervalo de confiança não inclui zero, mas o efeito é pequeno.
 - **Quase ninguém volta, atrasado ou não.** Menos de 3% dos clientes compram de novo em 6 meses.
 
 Conclusão: melhorar a entrega vale pela satisfação do cliente, mas não resolve sozinho a baixa recompra.
@@ -22,6 +22,18 @@ Conclusão: melhorar a entrega vale pela satisfação do cliente, mas não resol
 | Recompra em 180 dias (H2) | 1,6% | 2,0% | −0,4 p.p. | [−0,8; −0,01] |
 
 IC 95%: intervalo de Agresti-Caffo, calculado em SQL (`mart_delay_effect_summary`). Se o intervalo inclui zero, a diferença pode ser acaso.
+
+### A conclusão depende da janela de 180 dias?
+
+Não. Repeti a H2 com janelas de 90, 120 e 180 dias (`python scripts/sensitivity.py`):
+
+| Janela (dias) | Atrasados | No prazo | Recompra atrasados | Recompra no prazo | Diferença | IC 95% |
+| --- | --- | --- | --- | --- | --- | --- |
+| 90 | 5.727 | 69.719 | 1,01% | 1,32% | −0,31 p.p. | [−0,57; −0,02] |
+| 120 | 5.328 | 64.103 | 1,18% | 1,57% | −0,39 p.p. | [−0,68; −0,07] |
+| 180 | 3.958 | 52.234 | 1,57% | 2,01% | −0,44 p.p. | [−0,83; −0,01] |
+
+A diferença é negativa em todas as janelas (atrasados recompram cerca de 22% a 25% menos), mas pequena em valor absoluto. É uma associação, não prova de que o atraso causa a perda.
 
 ![Notas por pontualidade da entrega e recompra em 180 dias](images/h1_h2.png)
 

@@ -7,8 +7,7 @@ sources:
   - name: olist
     description: >
       Brazilian E-Commerce Public Dataset by Olist (Kaggle, CC BY-NC-SA 4.0).
-      Só as 5 tabelas necessárias à pergunta são declaradas; geolocation,
-      sellers, products e a tradução de categorias ficam de fora (decisão 3).
+      São declaradas as 8 tabelas usadas; só geolocation fica de fora (decisão 3).
     meta:
       external_location: "read_csv('{{ env_var('OLIST_RAW_DIR', 'data/raw') }}/{identifier}.csv', header=true, all_varchar=true)"
     tables:
@@ -28,3 +27,9 @@ sources:
         identifier: olist_order_payments_dataset
       - name: order_reviews
         identifier: olist_order_reviews_dataset
+      - name: products
+        identifier: olist_products_dataset
+      - name: sellers
+        identifier: olist_sellers_dataset
+      - name: category_translation
+        identifier: product_category_name_translation

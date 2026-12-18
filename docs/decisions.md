@@ -37,7 +37,15 @@
     clientes com mais de um pedido de 2.997 (3,12%) para 2.149
     (2,24%).
 11. **Janela de 180 dias:** 83% dos segundos pedidos ocorrem em até
-    180 dias (mediana de 27 dias, terceiro quartil de 123).
+    180 dias (mediana de 27 dias, terceiro quartil de 123). Teste de
+    sensibilidade (`scripts/sensitivity.py`): com 90, 120 e 180 dias
+    a diferença de recompra entre atrasados e pontuais é de −0,31,
+    −0,39 e −0,44 p.p., sempre com IC 95% abaixo de zero. A conclusão
+    não depende da janela escolhida. Com 180 dias o limite do
+    intervalo é −0,01 p.p., então esse resultado é o mais frágil. A
+    janela menor tem mais clientes, porque exige menos tempo de
+    observação (a data-limite do primeiro pedido, decisão 9, muda
+    com a janela).
 12. **Atraso no primeiro dia de compra:** se o primeiro dia tem mais
     de um pedido, o cliente é "atrasado" se qualquer um deles atrasou.
 13. **Atraso por data, não por hora.** A data estimada vem sempre às

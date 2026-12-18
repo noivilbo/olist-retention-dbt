@@ -13,6 +13,14 @@ models:
       - name: order_id
         data_tests: [unique, not_null]
 
+  - name: int_order_main_item
+    description: Categoria e estado do vendedor do item de maior preço de cada pedido.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: product_category
+        data_tests: [not_null]
+
   - name: int_order_payments_agg
     description: Pagamentos agregados por pedido.
     columns:
@@ -23,6 +31,10 @@ models:
     description: >
       Pedidos entregues, com data de entrega, dentro da janela de análise,
       com customer_unique_id e flag de atraso.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "delivery_date >= purchase_date"
     columns:
       - name: order_id
         data_tests: [unique, not_null]

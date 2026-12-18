@@ -1,0 +1,63 @@
+version: 2
+
+unit_tests:
+  - name: same_day_orders_count_as_one_purchase
+    description: "Decisão 10 e 12: dois pedidos no mesmo dia são uma compra; atrasado se qualquer um atrasou."
+    model: fct_customer_retention
+    given:
+      - input: ref('int_valid_orders')
+        rows:
+          - {customer_unique_id: a, purchase_date: "2017-05-01", is_late: false}
+          - {customer_unique_id: a, purchase_date: "2017-05-01", is_late: true}
+    expect:
+      rows:
+        - {customer_unique_id: a, orders_on_first_day: 2, first_order_late: true, second_purchase_date: null, repurchased_within_window: false}
+
+  - name: repurchase_on_day_180_counts
+    description: "Decisão 11: recompra no 180º dia ainda conta."
+    model: fct_customer_retention
+    given:
+      - input: ref('int_valid_orders')
+        rows:
+          - {customer_unique_id: a, purchase_date: "2017-05-01", is_late: false}
+          - {customer_unique_id: a, purchase_date: "2017-10-28", is_late: false}
+    expect:
+      rows:
+        - {customer_unique_id: a, days_to_repurchase: 180, repurchased_within_window: true}
+
+  - name: repurchase_on_day_181_does_not_count
+    description: "Decisão 11: recompra no 181º dia fica fora da janela."
+    model: fct_customer_retention
+    given:
+      - input: ref('int_valid_orders')
+        rows:
+          - {customer_unique_id: a, purchase_date: "2017-05-01", is_late: false}
+          - {customer_unique_id: a, purchase_date: "2017-10-29", is_late: false}
+    expect:
+      rows:
+        - {customer_unique_id: a, days_to_repurchase: 181, repurchased_within_window: false}
+
+  - name: retention_base_cutoff
+    description: "Decisão 9: só entra na base quem teve 180 dias completos (limite 2018-03-04)."
+    model: fct_customer_retention
+    given:
+      - input: ref('int_valid_orders')
+        rows:
+          - {customer_unique_id: a, purchase_date: "2018-03-04", is_late: false}
+          - {customer_unique_id: b, purchase_date: "2018-03-05", is_late: false}
+    expect:
+      rows:
+        - {customer_unique_id: a, is_in_retention_base: true}
+        - {customer_unique_id: b, is_in_retention_base: false}
+
+  - name: first_order_is_first_delivered
+    description: "Decisão 14: o primeiro pedido é o mais antigo entre os válidos; os seguintes não mudam o grupo de atraso."
+    model: fct_customer_retention
+    given:
+      - input: ref('int_valid_orders')
+        rows:
+          - {customer_unique_id: a, purchase_date: "2017-06-10", is_late: true}
+          - {customer_unique_id: a, purchase_date: "2017-05-01", is_late: false}
+    expect:
+      rows:
+        - {customer_unique_id: a, first_order_date: "2017-05-01", first_order_late: false, second_purchase_date: "2017-06-10"}
