@@ -13,8 +13,14 @@ select
     i.n_items,
     i.items_value,
     i.freight_value,
-    p.payment_value
+    p.payment_value,
+    d.customer_state,
+    m.product_category,
+    m.seller_state,
+    d.customer_state = m.seller_state                    as is_same_state
 from {{ ref('int_valid_orders') }} o
 left join {{ ref('int_order_reviews_latest') }}  r using (order_id)
 left join {{ ref('int_order_items_agg') }}       i using (order_id)
 left join {{ ref('int_order_payments_agg') }}    p using (order_id)
+left join {{ ref('int_order_main_item') }}       m using (order_id)
+left join {{ ref('dim_customers') }}             d using (customer_unique_id)

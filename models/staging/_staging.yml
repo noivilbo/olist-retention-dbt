@@ -73,3 +73,23 @@ models:
               arguments:
                 values: [1, 2, 3, 4, 5]
                 quote: false
+
+  - name: stg_products
+    description: Produtos com a categoria em português (nula em ~2% dos produtos reais).
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: stg_sellers
+    description: Vendedores e o estado onde estão.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+      - name: seller_state
+        data_tests: [not_null]
+
+  - name: stg_product_category_translation
+    description: Tradução das categorias de produto para inglês.
+    columns:
+      - name: product_category_name
+        data_tests: [unique, not_null]
