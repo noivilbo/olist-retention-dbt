@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,3 +30,29 @@ jobs:
       - name: dbt build (modelos, testes e testes unitários)
         run: |
           dbt build --profiles-dir . --vars "{export_csv: false}"
+
+      - name: Gerar a documentação do dbt (só na main)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          dbt docs generate --profiles-dir . --vars "{export_csv: false}"
+          mkdir site
+          cp target/index.html target/manifest.json target/catalog.json site/
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site
+
+  deploy-docs:
+    if: github.ref == 'refs/heads/main'
+    needs: dbt
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
