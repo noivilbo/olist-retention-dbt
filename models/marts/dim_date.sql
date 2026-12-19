@@ -1,3 +1,5 @@
+{{ config(post_hook="{{ export_csv() }}") }}
+
 -- Uma linha por dia da janela de análise (window_start a window_end).
 select
     cast(d as date)                     as date_day,

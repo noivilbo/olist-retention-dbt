@@ -1,3 +1,5 @@
+{{ config(post_hook="{{ export_csv() }}") }}
+
 -- Uma linha por cliente (customer_unique_id).
 --
 -- Regras (decisões 9-14):

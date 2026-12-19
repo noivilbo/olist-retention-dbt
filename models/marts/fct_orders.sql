@@ -1,3 +1,5 @@
+{{ config(post_hook="{{ export_csv() }}") }}
+
 -- Uma linha por pedido válido, com nota, atraso, itens e pagamentos.
 -- Todas as tabelas auxiliares já estão agregadas em 1 linha por order_id,
 -- então os joins são 1:1 e não duplicam linhas (testado em _marts.yml).

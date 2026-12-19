@@ -1,3 +1,5 @@
+{{ config(post_hook="{{ export_csv() }}") }}
+
 -- Uma linha por pessoa (customer_unique_id), com cidade e estado do pedido mais recente.
 -- A mesma pessoa pode ter mudado de cidade; o desempate é feito pelo pedido mais recente.
 select
