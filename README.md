@@ -1,7 +1,7 @@
 # Entrega atrasada faz o cliente não voltar?
 
-Uma análise de 96 mil pedidos do marketplace brasileiro Olist (2017-2018) para responder uma pergunta simples:
-**quando a entrega atrasa, o cliente compra menos de novo?**
+**Quando a entrega atrasa, o cliente volta a comprar?**
+Este projeto responde a pergunta com o primeiro pedido de cerca de 96 mil clientes do marketplace brasileiro Olist (2017-2018).
 
 Este projeto refaz, com **dbt + DuckDB**, a análise do repositório
 [noivilbo/olist-customer-retention-analysis](https://github.com/noivilbo/olist-customer-retention-analysis).
@@ -11,7 +11,7 @@ Este projeto refaz, com **dbt + DuckDB**, a análise do repositório
 Resultado desta análise:
 
 - **A nota despenca.** Entre os pedidos atrasados, 62% recebem nota 1 ou 2. Entre os pontuais, só 9%.
-- **A recompra cai pouco, mas de forma consistente.** Os clientes com pedido atrasado voltam menos (1,6% contra 2,0% em 180 dias, −0,4 p.p.). A diferença aparece também com janelas de 90 e 120 dias e o intervalo de confiança não inclui zero, mas o efeito é pequeno.
+- **A recompra cai pouco, e a evidência é marginal.** Os clientes com pedido atrasado voltam menos (1,6% contra 2,0% em 180 dias, −0,4 p.p.), mas o intervalo de confiança mal exclui o zero e o teste z dá p = 0,053. Janelas de 90 e 120 dias mostram o mesmo sinal.
 - **Quase ninguém volta, atrasado ou não.** Menos de 3% dos clientes compram de novo em 6 meses.
 
 Conclusão: melhorar a entrega vale pela satisfação do cliente, mas não resolve sozinho a baixa recompra.
@@ -33,7 +33,19 @@ Não. Repeti a H2 com janelas de 90, 120 e 180 dias (`python scripts/sensitivity
 | 120 | 5.328 | 64.103 | 1,18% | 1,57% | −0,39 p.p. | [−0,68; −0,07] |
 | 180 | 3.958 | 52.234 | 1,57% | 2,01% | −0,44 p.p. | [−0,83; −0,01] |
 
-A diferença é negativa em todas as janelas (atrasados recompram cerca de 22% a 25% menos), mas pequena em valor absoluto. É uma associação, não prova de que o atraso causa a perda.
+O sinal é o mesmo em todas as janelas (atrasados recompram cerca de 22% a 25% menos), mas a diferença é pequena em valor absoluto e, em 180 dias, o limite do intervalo (−0,01) fica colado no zero. É uma associação, não prova de que o atraso causa a perda.
+
+### Controlar por valor, frete, estado e categoria muda algo?
+
+Pouco. A razão de chances de recompra (atrasado contra no prazo) é 0,78 no modelo bruto (IC 95% de 0,60 a 1,00) e 0,77 depois de controlar valor, frete, estado e categoria (0,59 a 1,00). O limite superior encosta em 1, então a evidência continua marginal.
+
+![Razão de chances de recompra, bruta e ajustada](images/regressao_logistica.png)
+
+### O atraso maior afasta mais o cliente?
+
+Não de forma nítida. Nas curvas de Kaplan-Meier, os grupos com atraso (1 a 3, 4 a 7 e 8 dias ou mais) ficam um pouco abaixo do grupo no prazo, mas as faixas de erro se sobrepõem e não há gradiente claro entre as faixas.
+
+![Tempo até a segunda compra, por atraso do primeiro pedido](images/kaplan_meier.png)
 
 ![Notas por pontualidade da entrega e recompra em 180 dias](images/h1_h2.png)
 
@@ -104,6 +116,7 @@ no Tableau (em desenvolvimento). Para desligar: `dbt build --profiles-dir . --va
 
 ## Documentação
 
+- [`docs/resumo_executivo.md`](docs/resumo_executivo.md): resumo de uma página, com achados, recomendação, impacto estimado e limitações.
 - [`docs/decisions.md`](docs/decisions.md): cada regra de negócio (quem é "cliente", o que é "pedido válido", janela de observação, o que conta como recompra) justificada com números. Os comentários no código citam essas regras como "decisão N".
 - [`docs/detalhes_tecnicos.md`](docs/detalhes_tecnicos.md): arquitetura dbt, setup do DuckDB, testes e onde cada decisão foi implementada.
 

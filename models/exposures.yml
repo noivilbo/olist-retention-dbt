@@ -7,24 +7,12 @@ exposures:
     maturity: high
     description: Lê os marts de H1 e H2, calcula os testes estatísticos e gera as figuras.
     owner:
-      name: SEU NOME
+      name: noivilbo
     depends_on:
       - ref('mart_review_by_delay')
       - ref('mart_repurchase_by_delay')
       - ref('mart_delay_effect_summary')
       - ref('mart_cohort_repurchase')
+      - ref('mart_repurchase_by_delay_band')
+      - ref('mart_retention_features')
       - ref('fct_orders')
-
-  - name: dashboard_tableau
-    label: Dashboard no Tableau Public
-    type: dashboard
-    maturity: medium
-    url: https://public.tableau.com/        # troque pelo link do seu dashboard
-    description: Dashboard público alimentado pelos CSVs exportados em exports/.
-    owner:
-      name: SEU NOME
-    depends_on:
-      - ref('fct_orders')
-      - ref('fct_customer_retention')
-      - ref('mart_delay_effect_summary')
-      - ref('mart_cohort_repurchase')

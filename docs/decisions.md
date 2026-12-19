@@ -8,7 +8,8 @@
    13,59 mi).
 3. **Tabelas usadas:** orders, customers, order_items, order_payments
    e order_reviews. Fora: geolocation (mais de 1 milhão de linhas, com
-   várias por CEP, sem uso na pergunta), sellers e products.
+   várias por CEP, sem uso na pergunta). Products, sellers e a tradução das categorias entram só
+   como controles da análise (decisão 17).
 
 ## Pedidos válidos
 4. **Pedido entregue:** order_status = delivered. São 96.478 dos
@@ -40,9 +41,9 @@
     180 dias (mediana de 27 dias, terceiro quartil de 123). Teste de
     sensibilidade (`scripts/sensitivity.py`): com 90, 120 e 180 dias
     a diferença de recompra entre atrasados e pontuais é de −0,31,
-    −0,39 e −0,44 p.p., sempre com IC 95% abaixo de zero. A conclusão
-    não depende da janela escolhida. Com 180 dias o limite do
-    intervalo é −0,01 p.p., então esse resultado é o mais frágil. A
+    −0,39 e −0,44 p.p., sempre com IC 95% abaixo de zero. O sinal se
+    mantém nas três janelas, mas a evidência é marginal: com 180 dias
+    o limite do intervalo é −0,01 p.p. e o teste z dá p = 0,053. A
     janela menor tem mais clientes, porque exige menos tempo de
     observação (a data-limite do primeiro pedido, decisão 9, muda
     com a janela).
@@ -57,3 +58,15 @@
 15. **Limitação de 2016.** Clientes com pedido em 2016 (excluído) podem
     aparecer como novos em 2017. Afeta poucos casos (~270 pedidos
     entregues de 2016).
+16. **Faixas de atraso:** no prazo (0 ou menos dias), 1 a 3, 4 a 7 e
+    8 ou mais dias, medidas pelo maior atraso entre os pedidos do
+    primeiro dia. Os cortes são uma escolha do projeto: separam
+    atrasos leves de graves. O intervalo de confiança das taxas por
+    faixa é o de Wilson, que se comporta melhor que o intervalo normal
+    quando a taxa é pequena (menos de 3%).
+17. **Controles da regressão logística:** valor e frete do primeiro
+    pedido (em log, por causa da cauda longa), estado do cliente e
+    categoria do produto de maior preço do pedido. Estados e
+    categorias menos comuns entram juntos como "outros" (padrão: 4
+    estados e 5 categorias), para o modelo convergir com poucos casos
+    de recompra.
