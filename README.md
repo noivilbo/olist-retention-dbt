@@ -1,9 +1,12 @@
 # Entrega atrasada faz o cliente não voltar?
 
+[![ci](https://github.com/noivilbo/olist-retention-dbt/actions/workflows/ci.yml/badge.svg)](https://github.com/noivilbo/olist-retention-dbt/actions/workflows/ci.yml)
+[Documentação do dbt e grafo de linhagem](https://noivilbo.github.io/olist-retention-dbt/)
+
 **Quando a entrega atrasa, o cliente volta a comprar?**
 Este projeto responde a pergunta com o primeiro pedido de cerca de 96 mil clientes do marketplace brasileiro Olist (2017-2018).
 
-Este projeto refaz, com **dbt + DuckDB**, a análise do repositório
+Ele refaz, com **dbt + DuckDB**, a análise do repositório
 [noivilbo/olist-customer-retention-analysis](https://github.com/noivilbo/olist-customer-retention-analysis).
 
 ## A resposta, em poucas palavras
@@ -11,7 +14,7 @@ Este projeto refaz, com **dbt + DuckDB**, a análise do repositório
 Resultado desta análise:
 
 - **A nota despenca.** Entre os pedidos atrasados, 62% recebem nota 1 ou 2. Entre os pontuais, só 9%.
-- **A recompra cai pouco, e a evidência é marginal.** Os clientes com pedido atrasado voltam menos (1,6% contra 2,0% em 180 dias, −0,4 p.p.), mas o intervalo de confiança mal exclui o zero e o teste z dá p = 0,053. Janelas de 90 e 120 dias mostram o mesmo sinal.
+- **A recompra cai pouco, e não dá para ter certeza.** Os clientes com pedido atrasado voltam um pouco menos (1,6% contra 2,0% em 180 dias). A margem de erro mal exclui o zero.
 - **Quase ninguém volta, atrasado ou não.** Menos de 3% dos clientes compram de novo em 6 meses.
 
 Conclusão: melhorar a entrega vale pela satisfação do cliente, mas não resolve sozinho a baixa recompra.
@@ -21,11 +24,11 @@ Conclusão: melhorar a entrega vale pela satisfação do cliente, mas não resol
 | Nota 1 ou 2 (H1) | 62,4% | 9,3% | +53,2 p.p. | [52,0; 54,4] |
 | Recompra em 180 dias (H2) | 1,6% | 2,0% | −0,4 p.p. | [−0,8; −0,01] |
 
-IC 95%: intervalo de Agresti-Caffo, calculado em SQL (`mart_delay_effect_summary`). Se o intervalo inclui zero, a diferença pode ser acaso.
+IC 95% é a margem de erro da diferença (método de Agresti-Caffo, calculado em SQL em `mart_delay_effect_summary`). Se a margem inclui zero, a diferença pode ser acaso.
 
 ### A conclusão depende da janela de 180 dias?
 
-Não. Repeti a H2 com janelas de 90, 120 e 180 dias (`python scripts/sensitivity.py`):
+Não. Repeti a conta da recompra com janelas de 90, 120 e 180 dias (`python scripts/sensitivity.py`):
 
 | Janela (dias) | Atrasados | No prazo | Recompra atrasados | Recompra no prazo | Diferença | IC 95% |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -33,17 +36,17 @@ Não. Repeti a H2 com janelas de 90, 120 e 180 dias (`python scripts/sensitivity
 | 120 | 5.328 | 64.103 | 1,18% | 1,57% | −0,39 p.p. | [−0,68; −0,07] |
 | 180 | 3.958 | 52.234 | 1,57% | 2,01% | −0,44 p.p. | [−0,83; −0,01] |
 
-O sinal é o mesmo em todas as janelas (atrasados recompram cerca de 22% a 25% menos), mas a diferença é pequena em valor absoluto e, em 180 dias, o limite do intervalo (−0,01) fica colado no zero. É uma associação, não prova de que o atraso causa a perda.
+Em todas as janelas, os atrasados recompram menos (cerca de 22% a 25% menos). Mas a diferença é pequena, e em 180 dias a margem de erro chega a −0,01, colada no zero. Isso mostra uma associação, não prova que o atraso causa a perda.
 
-### Controlar por valor, frete, estado e categoria muda algo?
+### O resultado muda se compararmos clientes parecidos?
 
-Pouco. A razão de chances de recompra (atrasado contra no prazo) é 0,78 no modelo bruto (IC 95% de 0,60 a 1,00) e 0,77 depois de controlar valor, frete, estado e categoria (0,59 a 1,00). O limite superior encosta em 1, então a evidência continua marginal.
+Pouco. A regressão compara atrasados e pontuais descontando valor, frete, estado e produto. A razão de chances é 0,77, quase igual à de antes (0,78). Abaixo de 1, o cliente atrasado recompra menos. A margem de erro vai de 0,59 a 1,00, encostando no 1, então a evidência continua fraca.
 
 ![Razão de chances de recompra, bruta e ajustada](images/regressao_logistica.png)
 
-### O atraso maior afasta mais o cliente?
+### Atraso maior afasta mais o cliente?
 
-Não de forma nítida. Nas curvas de Kaplan-Meier, os grupos com atraso (1 a 3, 4 a 7 e 8 dias ou mais) ficam um pouco abaixo do grupo no prazo, mas as faixas de erro se sobrepõem e não há gradiente claro entre as faixas.
+Não de forma clara. No gráfico, os grupos com atraso (1 a 3, 4 a 7 e 8 dias ou mais) voltam um pouco menos que o grupo no prazo. Mas as faixas de erro se misturam, e atrasos grandes não parecem afastar mais do que os pequenos.
 
 ![Tempo até a segunda compra, por atraso do primeiro pedido](images/kaplan_meier.png)
 
