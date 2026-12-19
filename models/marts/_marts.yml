@@ -184,6 +184,36 @@ models:
           arguments:
             expression: "ci95_low_pct <= repurchase_rate_pct and repurchase_rate_pct <= ci95_high_pct"
 
+  - name: mart_retention_features
+    description: >
+      Uma linha por cliente com as características do primeiro dia de compra
+      (valor, frete, estado, categoria), mais recompra e tempo até a recompra.
+      Alimenta a regressão logística e o Kaplan-Meier do notebook.
+    columns:
+      - name: customer_unique_id
+        description: Pessoa (chave primária).
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_customer_retention')
+                field: customer_unique_id
+      - name: repurchased
+        description: 1 se recomprou dentro da janela, 0 se não. Use só onde is_in_retention_base for verdadeiro.
+      - name: event
+        description: 1 se houve recompra observada (em qualquer prazo até o fim dos dados), 0 se censurado.
+      - name: duration_days
+        description: Dias até a recompra, ou até o fim da janela de dados se não recomprou.
+      - name: first_order_items_value
+        description: Soma do preço dos itens dos pedidos do primeiro dia, em R$.
+      - name: first_order_freight_value
+        description: Soma do frete dos pedidos do primeiro dia, em R$.
+      - name: customer_state
+        description: Estado do cliente.
+      - name: product_category
+        description: Categoria do item de maior valor do primeiro dia.
+
   - name: mart_delay_effect_summary
     description: Diferença (pontos percentuais) entre atrasados e no prazo, com IC 95% Agresti-Caffo, para H1 e H2.
     columns:
