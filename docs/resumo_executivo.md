@@ -4,7 +4,7 @@
 Quando a entrega atrasa, o cliente volta a comprar?
 
 ## Dados e método
-Primeiro pedido entregue de cerca de 96 mil clientes do marketplace brasileiro Olist (2017-2018). Cliente = `customer_unique_id`. Recompra = nova compra em dia diferente, em até 180 dias. As diferenças têm intervalo de confiança (IC) de 95%.
+Primeiro pedido entregue de cerca de 93 mil clientes do marketplace brasileiro Olist (2017-2018); a comparação de recompra usa os 56.192 com 180 dias completos de observação. Cliente = `customer_unique_id`. Recompra = nova compra em dia diferente, em até 180 dias. As diferenças têm intervalo de confiança (IC) de 95%.
 
 ## Achados
 1. **A nota despenca com o atraso.** 62,4% dos pedidos atrasados recebem nota 1 ou 2, contra 9,3% dos pontuais (+53,2 p.p., IC 95% [52,0; 54,4]). A nota média é 2,3 contra 4,3.

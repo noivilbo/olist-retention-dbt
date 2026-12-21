@@ -4,7 +4,8 @@
 [Documentação do dbt e grafo de linhagem](https://noivilbo.github.io/olist-retention-dbt/)
 
 **Quando a entrega atrasa, o cliente volta a comprar?**
-Este projeto responde a pergunta com o primeiro pedido de cerca de 96 mil clientes do marketplace brasileiro Olist (2017-2018).
+Este projeto responde a pergunta com o primeiro pedido de cerca de 93 mil clientes do marketplace brasileiro Olist (2017-2018).
+A comparação de recompra usa os 56.192 que tiveram 180 dias completos de observação.
 
 Ele refaz, com **dbt + DuckDB**, a análise do repositório
 [noivilbo/olist-customer-retention-analysis](https://github.com/noivilbo/olist-customer-retention-analysis).
