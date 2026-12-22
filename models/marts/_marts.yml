@@ -58,7 +58,7 @@ models:
       - name: payment_value
         description: Soma dos pagamentos do pedido, em R$.
       - name: customer_state
-        description: Estado do cliente (sigla), do pedido mais recente da pessoa.
+        description: Estado do cliente (sigla) registrado neste pedido.
       - name: product_category
         description: Categoria (em inglês) do item de maior preço do pedido.
       - name: seller_state

@@ -156,11 +156,11 @@ dbt build --profiles-dir . --vars "{repurchase_window_days: 90}"
 
 ## Testes
 
-Ao todo, `dbt build` roda 78 testes de dados e 5 testes unitários.
+Ao todo, `dbt build` roda 79 testes de dados e 5 testes unitários.
 
 - **Genéricos** (`unique`, `not_null`, `accepted_values`) nos modelos e nas fontes. O `unique` em `order_id` de `fct_orders` faz o papel do `validate="1:1"` do pandas.
 - **Integridade** (`relationships` e `dbt_utils`): chaves entre fatos e dimensões, faixas de valores e intervalos de confiança coerentes.
-- **Singulares** em `tests/`: janela de datas, recompra só em dia posterior, base com 180 dias completos de observação, soma de preços sem inflar e faixas de atraso que cobrem toda a base.
+- **Singulares** em `tests/`: janela de datas, recompra só em dia posterior, base com 180 dias completos de observação, soma de preços sem inflar, estado do cliente igual ao do próprio pedido e faixas de atraso que cobrem toda a base.
 - **Unitários** (dbt 1.8 ou mais, em `models/marts/_unit_tests.yml`): cinco casos de borda de `fct_customer_retention`, como recompra no mesmo dia, no dia 180 e no dia 181.
 
 ## Scripts, CI e documentação publicada

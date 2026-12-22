@@ -11,7 +11,7 @@ with first_day_orders as (
         r.customer_unique_id,
         sum(o.items_value)                         as first_order_items_value,
         sum(o.freight_value)                       as first_order_freight_value,
-        any_value(o.customer_state)                as customer_state,
+        arg_max(o.customer_state, o.items_value)   as customer_state,
         arg_max(o.product_category, o.items_value) as product_category
     from {{ ref('fct_customer_retention') }} r
     inner join {{ ref('fct_orders') }} o

@@ -9,6 +9,7 @@ with orders as (
         o.order_id,
         o.customer_id,
         c.customer_unique_id,
+        c.customer_state,
         cast(o.purchased_at as date)           as purchase_date,
         cast(o.delivered_at as date)           as delivery_date,
         cast(o.estimated_delivery_at as date)  as estimated_delivery_date
